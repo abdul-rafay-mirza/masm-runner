@@ -1,2 +1,22 @@
-# masm-runner
-Maze game in terminal made using MASM x86_64
+# MASM Runner
+Maze game in terminal made using MASM Assembly
+
+# Running the Code
+## Linux
+### Easiest way
+Use the [MASM Runner](https://marketplace.visualstudio.com/items?itemName=istareatscreens.masm-runner]) extension for VScode to compile and run.
+
+If you are getting performance issues with its terminal, you can run the `exe` using wine (after compiling with MASM Runner):
+```
+wine ./bin/masm_runner.exe
+```
+If this gives issuse use:
+```
+wineconsole ./bin/masm_runner.exe
+```
+
+# Windows
+Use Visual Studio with the [MASM Runner](https://marketplace.visualstudio.com/items?itemName=istareatscreens.masm-runner]) library, or use MASM Runner like linux.
+
+# Dependencies
+- Irvine32
