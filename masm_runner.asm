@@ -30,6 +30,23 @@ playerY DWORD 8
 
 .code
 
+; function GetIndexFromCoords(xCord: eax, yCord: ebx)
+; @ Params
+; eax : X coordinate in worldMap
+; ebx : Y coordinate in worldMap
+;
+; @ Returns
+; eax containing linear index
+;
+; @ Description
+; Gets the linear index converted from (xCord, yCord)
+; Formula: index = yCord * MAP_WIDTH + xCord
+GetIndexFromCoords PROC
+    imul ebx, MAP_WIDTH ; ebx = yCord * MAP_WIDTH
+    add eax, ebx ; eax = xCord + yCord * MAP_WIDTH
+    ret
+GetIndexFromCoords ENDP
+
 ; function AddPlayer(playerX: eax, playerY: ebx)
 ; @ Params
 ; eax : Player X coordinate in worldMap
@@ -38,13 +55,7 @@ playerY DWORD 8
 ; @ Description
 ; Fills in player inside worldMap using coordinates (eax, ebx)
 AddPlayer PROC
-    ; Finding the linear index to put the player into the map
-    ; Formula: index = playerY * MAP_WIDTH + playerX
-    mov edx, ebx ; edx = playerY
-    imul edx, MAP_WIDTH ; edx = playerY * MAP_WIDTH
-    mov ebx, eax ; ebx = playerX
-    add edx, ebx ; edx = playerY * MAP_WIDTH + playerX
-    mov eax, edx ; eax = index
+    call GetIndexFromCoords
 
     ; Storing 4 in (playerX, playerY)
     mov worldMap[eax * TYPE worldMap], 4
