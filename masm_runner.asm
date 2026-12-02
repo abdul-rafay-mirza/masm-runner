@@ -47,25 +47,28 @@ GetIndexFromCoords PROC
     ret
 GetIndexFromCoords ENDP
 
-; function AddPlayer(playerX: eax, playerY: ebx)
+; function AddTile(playerX: eax, playerY: ebx)
 ; @ Params
-; eax : Player X coordinate in worldMap
-; ebx : Player Y coordinate in worldMap
+; eax : X coordinate in worldMap
+; ebx : Y coordinate in worldMap
+; ecx : Tile value to write (0 = Free, 1 = Wall, 2 = Enemy, 3 = Exit, 4 = Player)
 ;
 ; @ Description
-; Fills in player inside worldMap using coordinates (eax, ebx)
-AddPlayer PROC
+; Fills in a tile inside worldMap using coordinates (eax, ebx)
+AddTile PROC
     call GetIndexFromCoords
 
     ; Storing 4 in (playerX, playerY)
-    mov worldMap[eax * TYPE worldMap], 4
+    mov worldMap[eax * TYPE worldMap], ecx
     ret
-AddPlayer ENDP
+AddTile ENDP
 
 main PROC
     mov eax, playerX
     mov ebx, playerY
-    call AddPlayer
+    mov ecx, 4
+    call AddTile
+    ; Note: Always assume that after each procedure call registers have modified
 
     mov esi, 0
     L1:
