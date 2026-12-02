@@ -25,18 +25,36 @@ worldMap DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
          DWORD 1,0,0,0,0,0,1,0,0,0,0,0,0,0,3
          DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 
-playerX DWORD 3
-playerY DWORD 3
+playerX DWORD 1
+playerY DWORD 8
 
 .code
-main PROC
+
+; function AddPlayer(playerX: eax, playerY: ebx)
+; @ Params
+; eax : Player X coordinate in worldMap
+; ebx : Player Y coordinate in worldMap
+;
+; @ Description
+; Fills in player inside worldMap using coordinates (eax, ebx)
+AddPlayer PROC
     ; Finding the linear index to put the player into the map
-    ; Formula: index = row * MAP_WIDTH + col
-    mov eax, playerY ; eax = row
-    imul eax, MAP_WIDTH ; eax = row * MAP_WIDTH
-    add eax, playerX ; eax = row * MAP_WIDTH + col, eax = index
-    ; Storing 4 in (1, 1)
+    ; Formula: index = playerY * MAP_WIDTH + playerX
+    mov edx, ebx ; edx = playerY
+    imul edx, MAP_WIDTH ; edx = playerY * MAP_WIDTH
+    mov ebx, eax ; ebx = playerX
+    add edx, ebx ; edx = playerY * MAP_WIDTH + playerX
+    mov eax, edx ; eax = index
+
+    ; Storing 4 in (playerX, playerY)
     mov worldMap[eax * TYPE worldMap], 4
+    ret
+AddPlayer ENDP
+
+main PROC
+    mov eax, playerX
+    mov ebx, playerY
+    call AddPlayer
 
     mov esi, 0
     L1:
@@ -81,11 +99,13 @@ main PROC
 
         PLAYER_:
             cmp ebx, 4
+            jne END_IF
             mov eax, cyan+(cyan*16)
             call SetTextColor
             jmp END_IF
 
         END_IF:
+            ; Prints the actual text (0, 1, 2, 3, 4, color added from before)
             mov eax, ebx
             call WriteDec
             mov al, ' '
