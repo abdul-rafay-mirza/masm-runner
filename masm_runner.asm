@@ -4,6 +4,11 @@ MAP_WIDTH = 15
 MAP_HEIGHT = 15
 
 .data
+; 0 = Free Space
+; 1 = Wall
+; 2 = Enemny
+; 3 = Exit
+; 4 = Player
 worldMap DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
          DWORD 1,0,0,0,1,0,0,0,0,0,2,0,1,2,1
          DWORD 1,1,1,0,1,0,1,0,1,1,1,0,1,0,1
@@ -20,8 +25,19 @@ worldMap DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
          DWORD 1,0,0,0,0,0,1,0,0,0,0,0,0,0,3
          DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 
+playerX DWORD 3
+playerY DWORD 3
+
 .code
 main PROC
+    ; Finding the linear index to put the player into the map
+    ; Formula: index = row * MAP_WIDTH + col
+    mov eax, playerY ; eax = row
+    imul eax, MAP_WIDTH ; eax = row * MAP_WIDTH
+    add eax, playerX ; eax = row * MAP_WIDTH + col, eax = index
+    ; Storing 4 in (1, 1)
+    mov worldMap[eax * TYPE worldMap], 4
+
     mov esi, 0
     L1:
         cmp esi, MAP_WIDTH * MAP_HEIGHT
@@ -31,10 +47,6 @@ main PROC
     row_chars:
         cmp edi, MAP_WIDTH
         jge next_row
-
-        ; Colors
-        mov eax, blue+(white*16)
-        call SetTextColor
 
         mov ebx, worldMap[esi * TYPE worldMap]
 
@@ -62,7 +74,14 @@ main PROC
 
         EXIT_:
             cmp ebx, 3
+            jne PLAYER_
             mov eax, green+(green*16)
+            call SetTextColor
+            jmp END_IF
+
+        PLAYER_:
+            cmp ebx, 4
+            mov eax, cyan+(cyan*16)
             call SetTextColor
             jmp END_IF
 
@@ -84,6 +103,7 @@ main PROC
         mov eax, white+(black*16)
         call SetTextColor
 
+    call WaitMsg
     exit
 main ENDP
 END main
