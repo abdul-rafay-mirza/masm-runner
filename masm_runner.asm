@@ -41,13 +41,13 @@ playerY DWORD 8
 ; @ Description
 ; Gets the linear index converted from (xCord, yCord)
 ; Formula: index = yCord * MAP_WIDTH + xCord
-GetIndexFromCoords PROC
+GetIndexFromCoords PROC USES ebx
     imul ebx, MAP_WIDTH ; ebx = yCord * MAP_WIDTH
     add eax, ebx ; eax = xCord + yCord * MAP_WIDTH
     ret
 GetIndexFromCoords ENDP
 
-; function AddTile(playerX: eax, playerY: ebx)
+; function AddTile(xCord: eax, yCord: ebx)
 ; @ Params
 ; eax : X coordinate in worldMap
 ; ebx : Y coordinate in worldMap
@@ -57,85 +57,105 @@ GetIndexFromCoords ENDP
 ; Fills in a tile inside worldMap using coordinates (eax, ebx)
 AddTile PROC
     call GetIndexFromCoords
-
-    ; Storing 4 in (playerX, playerY)
     mov worldMap[eax * TYPE worldMap], ecx
     ret
 AddTile ENDP
+
+; function SetTileColor(tile: ebx)
+; @ Params
+; ebx : The tile to color
+;
+; @ Description
+; Prints a colored tile depending on the number in worldMap
+; blue = wall = 1
+; yellow = free space = 0
+; lightred = enemy = 2
+; exit = green = 3
+; cyan = player = 4
+SetTileColor PROC
+    WALL:
+        cmp ebx, 1
+        jne FREE
+        mov eax, blue+(blue*16)
+        call SetTextColor
+        jmp END_IF
+
+    FREE:
+        cmp ebx, 0
+        jne ENEMY
+        mov eax, yellow+(yellow*16)
+        call SetTextColor
+        jmp END_IF
+
+    ENEMY:
+        cmp ebx, 2
+        jne EXIT_
+        mov eax, lightred+(lightred*16)
+        call SetTextColor
+        jmp END_IF
+
+    EXIT_:
+        cmp ebx, 3
+        jne PLAYER_
+        mov eax, green+(green*16)
+        call SetTextColor
+        jmp END_IF
+
+    PLAYER_:
+        cmp ebx, 4
+        jne END_IF
+        mov eax, cyan+(cyan*16)
+        call SetTextColor
+        jmp END_IF
+
+    END_IF:
+        ; Prints the actual text (0, 1, 2, 3, 4, color added from before)
+        mov eax, ebx
+        call WriteDec
+        mov al, ' '
+        call WriteChar
+        ret
+SetTileColor ENDP
+
 
 main PROC
     mov eax, playerX
     mov ebx, playerY
     mov ecx, 4
     call AddTile
-    ; Note: Always assume that after each procedure call registers have modified
 
-    mov esi, 0
-    L1:
-        cmp esi, MAP_WIDTH * MAP_HEIGHT
-        jge L1_done
+    mov esi, 0 ; y
+    mov ecx, MAP_HEIGHT
 
-        mov edi, 0
-    row_chars:
-        cmp edi, MAP_WIDTH
-        jge next_row
+    outer_loop:
+        push ecx
+        mov edi, 0 ; x
+        mov ecx, MAP_WIDTH
 
-        mov ebx, worldMap[esi * TYPE worldMap]
+    inner_loop:
+        push ecx
 
-        ; if ebx = 1 then SetTextColor = blue+(white*16)
-        WALL:
-            cmp ebx, 1
-            jne FREE
-            mov eax, blue+(blue*16)
-            call SetTextColor
-            jmp END_IF
+        mov eax, edi
+        mov ebx, esi
+        call GetIndexFromCoords
+        
+        ; if ebx = 1 then SetTileColor = blue+(blue*16)
+        mov ebx, worldMap[eax * TYPE worldMap]
+        call SetTileColor
 
-        FREE:
-            cmp ebx, 0
-            jne ENEMY
-            mov eax, yellow+(yellow*16)
-            call SetTextColor
-            jmp END_IF
+        inc edi
+        pop ecx
+        loop inner_loop
 
-        ENEMY:
-            cmp ebx, 2
-            jne EXIT_
-            mov eax, lightred+(lightred*16)
-            call SetTextColor
-            jmp END_IF
-
-        EXIT_:
-            cmp ebx, 3
-            jne PLAYER_
-            mov eax, green+(green*16)
-            call SetTextColor
-            jmp END_IF
-
-        PLAYER_:
-            cmp ebx, 4
-            jne END_IF
-            mov eax, cyan+(cyan*16)
-            call SetTextColor
-            jmp END_IF
-
-        END_IF:
-            ; Prints the actual text (0, 1, 2, 3, 4, color added from before)
-            mov eax, ebx
-            call WriteDec
-            mov al, ' '
-            call WriteChar
+        call Crlf
 
         inc esi
-        inc edi
-        jmp row_chars
+        pop ecx
+        loop outer_loop
 
-    next_row:
-        call Crlf
-        jmp L1
-    L1_done:
-        ; Reset Color
-        mov eax, white+(black*16)
-        call SetTextColor
+    ; Reset Color
+    mov eax, white+(black*16)
+    call SetTextColor
 
     call WaitMsg
     exit
