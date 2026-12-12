@@ -25,7 +25,7 @@ wineconsole ./bin/masm_runner.exe
 ```
 
 # Windows
-Use Visual Studio with the [MASM Runner](https://marketplace.visualstudio.com/items?itemName=istareatscreens.masm-runner]) library, or use MASM Runner like linux.
+Use Visual Studio with the Irvine32 library, or use [MASM Runner](https://marketplace.visualstudio.com/items?itemName=istareatscreens.masm-runner]) like on linux.
 
 # Dependencies
 - Irvine32
