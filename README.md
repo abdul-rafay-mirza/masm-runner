@@ -1,6 +1,15 @@
 # MASM Runner
 Maze game in terminal made using MASM Assembly
 
+# Controls
+
+| Action | Key |
+| :--- | :---: |
+| Move Up | `W` |
+| Move Left | `A` |
+| Move Down | `S` |
+| Move Right | `D` |
+
 # Running the Code
 ## Linux
 ### Easiest way
