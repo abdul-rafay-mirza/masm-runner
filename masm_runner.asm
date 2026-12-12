@@ -275,15 +275,8 @@ GameLoop PROC
     ret
 GameLoop ENDP
 
-
 main PROC
-    mov eax, playerX
-    mov ebx, playerY
-    mov ecx, TILE_PLAYER
-    call AddTile
-
     call Clrscr
-    call DrawMap
 
     call GameLoop
 
