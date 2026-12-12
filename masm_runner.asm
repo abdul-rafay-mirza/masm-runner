@@ -1,14 +1,28 @@
 INCLUDE Irvine32.inc
 
+; Map dimension constants
 MAP_WIDTH = 15
 MAP_HEIGHT = 15
 
+; Tile constants
+TILE_FREE = 0
+TILE_WALL = 1
+TILE_ENEMY = 2
+TILE_EXIT = 3
+TILE_PLAYER = 4
+
+; Virtual key code constants
+KEY_W = 57h
+KEY_A = 41h
+KEY_S = 53h
+KEY_D = 44h
+KEY_ESCAPE = 1Bh
+KEY_RIGHT = 27h
+KEY_LEFT = 25h
+KEY_DOWN = 28h
+KEY_UP = 26h
+
 .data
-; 0 = Free Space
-; 1 = Wall
-; 2 = Enemny
-; 3 = Exit
-; 4 = Player
 worldMap DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
          DWORD 1,0,0,0,1,0,0,0,0,0,2,0,1,2,1
          DWORD 1,1,1,0,1,0,1,0,1,1,1,0,1,0,1
@@ -26,9 +40,16 @@ worldMap DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
          DWORD 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 
 playerX DWORD 1
-playerY DWORD 8
+playerY DWORD 1
 
 .code
+
+FlushBuffer PROC
+    FlushLoop:
+        call ReadKey
+        jnz  FlushLoop
+    ret
+FlushBuffer ENDP
 
 ; function GetIndexFromCoords(xCord: eax, yCord: ebx)
 ; @ Params
@@ -74,35 +95,35 @@ AddTile ENDP
 ; cyan = player = 4
 SetTileColor PROC
     WALL:
-        cmp ebx, 1
+        cmp ebx, TILE_WALL
         jne FREE
         mov eax, blue+(blue*16)
         call SetTextColor
         jmp END_IF
 
     FREE:
-        cmp ebx, 0
+        cmp ebx, TILE_FREE
         jne ENEMY
         mov eax, yellow+(yellow*16)
         call SetTextColor
         jmp END_IF
 
     ENEMY:
-        cmp ebx, 2
+        cmp ebx, TILE_ENEMY
         jne EXIT_
         mov eax, lightred+(lightred*16)
         call SetTextColor
         jmp END_IF
 
     EXIT_:
-        cmp ebx, 3
+        cmp ebx, TILE_EXIT
         jne PLAYER_
         mov eax, green+(green*16)
         call SetTextColor
         jmp END_IF
 
     PLAYER_:
-        cmp ebx, 4
+        cmp ebx, TILE_PLAYER
         jne END_IF
         mov eax, cyan+(cyan*16)
         call SetTextColor
@@ -117,12 +138,14 @@ SetTileColor PROC
         ret
 SetTileColor ENDP
 
-
-main PROC
-    mov eax, playerX
-    mov ebx, playerY
-    mov ecx, 4
-    call AddTile
+; function DrawMap()
+;
+; @ Description
+; Outputs the contents of worldMap in the terminal, color-coded
+DrawMap PROC USES eax ebx ecx esi edi
+    mov dl, 0
+    mov dh, 0
+    call Gotoxy
 
     mov esi, 0 ; y
     mov ecx, MAP_HEIGHT
@@ -156,6 +179,113 @@ main PROC
     ; Reset Color
     mov eax, white+(black*16)
     call SetTextColor
+    ret
+DrawMap ENDP
+
+; function ClearPlayer()
+;
+; @ Description
+; Gets the current position of the player and sets the corresponding worldMap tile to a free tile
+; Clears the player visually on the terminal. Player coordinates remain unchanged
+; Useful to use once the player has made a move
+ClearPlayer PROC USES eax ebx ecx
+    mov eax, playerX
+    mov ebx, playerY
+    mov ecx, TILE_FREE
+    call AddTile
+    ret
+ClearPlayer ENDP
+
+; function AddPlayer()
+;
+; @ Description
+; Gets the current position of the player and sets the corresponding worldMap tile to a player tile
+; Adds player tile in worldMap
+AddPlayer PROC USES eax ebx ecx
+    mov eax, playerX
+    mov ebx, playerY
+    mov ecx, TILE_PLAYER
+    call AddTile
+    ret
+AddPlayer ENDP
+
+; function MovePlayer()
+;
+; @ Returns
+; dx : virtual key code for the key used
+;
+; @ Description
+; Moves the player in the worldMap using keyboard key input
+MovePlayer PROC USES eax
+    call ReadKey
+
+    jz EXIT_
+
+    cmp dx, KEY_W
+    je UP
+    cmp dx, KEY_A
+    je LEFT
+    cmp dx, KEY_S
+    je DOWN
+    cmp dx, KEY_D
+    je RIGHT
+    jmp EXIT_
+
+    UP:
+        call ClearPlayer
+        mov eax, playerY
+        dec eax
+        mov playerY, eax
+        jmp EXIT_
+    LEFT:
+        call ClearPlayer
+        mov eax, playerX
+        dec eax
+        mov playerX, eax
+        jmp EXIT_
+    DOWN:
+        call ClearPlayer
+        mov eax, playerY
+        inc eax
+        mov playerY, eax
+        jmp EXIT_
+    RIGHT:
+        call ClearPlayer
+        mov eax, playerX
+        inc eax
+        mov playerX, eax
+        jmp EXIT_
+
+    EXIT_:
+    call AddPlayer
+    ret
+MovePlayer ENDP
+
+GameLoop PROC
+    GameLoopTop:
+        call MovePlayer
+        cmp dx, KEY_ESCAPE
+        je GameLoopEnd
+
+        call DrawMap
+
+        jmp GameLoopTop
+
+    GameLoopEnd:
+    ret
+GameLoop ENDP
+
+
+main PROC
+    mov eax, playerX
+    mov ebx, playerY
+    mov ecx, TILE_PLAYER
+    call AddTile
+
+    call Clrscr
+    call DrawMap
+
+    call GameLoop
 
     call WaitMsg
     exit

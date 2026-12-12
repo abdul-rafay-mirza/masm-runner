@@ -20,3 +20,8 @@ Use Visual Studio with the [MASM Runner](https://marketplace.visualstudio.com/it
 
 # Dependencies
 - Irvine32
+
+# References
+https://csc.csudh.edu/mmccullough/asm/help/
+https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+Assembly Language for x86 Processors 7th Edition - Kip Irvive
