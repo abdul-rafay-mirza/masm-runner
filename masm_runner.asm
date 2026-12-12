@@ -209,6 +209,22 @@ AddPlayer PROC USES eax ebx ecx
     ret
 AddPlayer ENDP
 
+; function GetTile(xCord: eax, yCord: ebx)
+; @ Params
+; eax : X coordinate in worldMap
+; ebx : Y coordinate in worldMap
+;
+; @ Returns
+; edx containing the tile number corresponding to the coordinates in worldMap
+;
+; @ Description
+; Gets the tile number from (xCord, yCord) in worldmap
+GetTile PROC USES eax
+    call GetIndexFromCoords
+    mov edx, worldMap[eax * TYPE worldMap]
+    ret
+GetTile ENDP
+
 ; function MovePlayer()
 ;
 ; @ Returns
@@ -216,7 +232,7 @@ AddPlayer ENDP
 ;
 ; @ Description
 ; Moves the player in the worldMap using keyboard key input
-MovePlayer PROC USES eax
+MovePlayer PROC USES eax ebx
     call ReadKey
 
     jz EXIT_
@@ -233,26 +249,58 @@ MovePlayer PROC USES eax
 
     UP:
         call ClearPlayer
-        mov eax, playerY
-        dec eax
-        mov playerY, eax
+        mov ebx, playerY
+        dec ebx
+
+        ; If wall above, don't make a move
+        mov eax, playerX
+        call GetTile
+        cmp edx, TILE_WALL
+        je EXIT_
+
+        ; Update player coordinates
+        mov playerY, ebx
         jmp EXIT_
     LEFT:
         call ClearPlayer
         mov eax, playerX
         dec eax
+
+        ; If wall left, don't make a move
+        mov ebx, playerY
+        call GetTile
+        cmp edx, TILE_WALL
+        je EXIT_
+
+        ; Update player coordinates
         mov playerX, eax
         jmp EXIT_
     DOWN:
         call ClearPlayer
-        mov eax, playerY
-        inc eax
-        mov playerY, eax
+        mov ebx, playerY
+        inc ebx
+
+        ; If wall down, don't make a move
+        mov eax, playerX
+        call GetTile
+        cmp edx, TILE_WALL
+        je EXIT_
+
+        ; Upadate player coordinates
+        mov playerY, ebx
         jmp EXIT_
     RIGHT:
         call ClearPlayer
         mov eax, playerX
         inc eax
+
+        ; If wall right, don't make a move
+        mov ebx, playerY
+        call GetTile
+        cmp edx, TILE_WALL
+        je EXIT_
+
+        ; Update player coordinates
         mov playerX, eax
         jmp EXIT_
 
